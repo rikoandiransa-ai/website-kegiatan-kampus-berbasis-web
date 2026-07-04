@@ -43,6 +43,63 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
   const [customStatus, setCustomStatus] = useState<'Terdaftar' | 'Hadir'>('Terdaftar');
   const [formError, setFormError] = useState<string | null>(null);
 
+  const [customDate, setCustomDate] = useState('');
+  const [customTime, setCustomTime] = useState('');
+
+  const calculateTimeCompliance = (
+    regDate: string,
+    regTime: string,
+    actDate?: string,
+    actTime?: string
+  ) => {
+    if (!actDate || !actTime) {
+      return { label: 'Registered', badgeClass: 'bg-slate-100 text-slate-600 border-slate-200' };
+    }
+
+    if (regDate < actDate) {
+      return { 
+        label: 'Pre-registered', 
+        badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200', 
+        description: 'Registered early before event day' 
+      };
+    }
+    if (regDate > actDate) {
+      return { 
+        label: 'Retroactive', 
+        badgeClass: 'bg-rose-50 text-rose-700 border-rose-200', 
+        description: 'Registered after the event day' 
+      };
+    }
+
+    try {
+      const [regH, regM] = regTime.split(':').map(Number);
+      const [actH, actM] = actTime.split(':').map(Number);
+      if (isNaN(regH) || isNaN(regM) || isNaN(actH) || isNaN(actM)) {
+        return { label: 'On Time', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      }
+
+      const regTotal = regH * 60 + regM;
+      const actTotal = actH * 60 + actM;
+      const diff = regTotal - actTotal;
+
+      if (diff <= 15) {
+        return { 
+          label: 'On Time', 
+          badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200', 
+          description: diff < 0 ? `Registered ${Math.abs(diff)}m early` : 'Registered within 15m grace period'
+        };
+      } else {
+        return { 
+          label: `Late (${diff}m)`, 
+          badgeClass: 'bg-rose-50 text-rose-700 border-rose-200', 
+          description: `Missed scheduled start by ${diff} minutes`
+        };
+      }
+    } catch (e) {
+      return { label: 'On Time', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+    }
+  };
+
   const fetchData = async () => {
     try {
       setIsLoading(true);
@@ -63,12 +120,11 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
       setAttendances(dataAttendance);
       setActivities(dataActivities);
 
-      if (isAdmin) {
-        const resStudents = await fetch('/api/students', { headers });
-        if (resStudents.ok) {
-          const dataStudents = await resStudents.json();
-          setStudents(dataStudents);
-        }
+      // Fetch all students for registration
+      const resStudents = await fetch('/api/students', { headers });
+      if (resStudents.ok) {
+        const dataStudents = await resStudents.json();
+        setStudents(dataStudents);
       }
 
       setError(null);
@@ -86,9 +142,16 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
 
   const openRegisterModal = () => {
     setFormError(null);
-    setSelectedStudentId(isAdmin ? '' : currentStudentId || '');
+    setSelectedStudentId(currentStudentId || '');
     setSelectedActivityId('');
     setCustomStatus('Terdaftar');
+
+    const now = new Date();
+    const localDate = now.toISOString().split('T')[0];
+    const localTime = now.toTimeString().split(' ')[0].substring(0, 5);
+    setCustomDate(localDate);
+    setCustomTime(localTime);
+
     setIsRegisterModalOpen(true);
   };
 
@@ -96,7 +159,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
     e.preventDefault();
     setFormError(null);
 
-    const studentIdToSubmit = isAdmin ? selectedStudentId : currentStudentId;
+    const studentIdToSubmit = selectedStudentId || currentStudentId;
     if (!studentIdToSubmit || !selectedActivityId) {
       setFormError('Please select both a student and an activity.');
       return;
@@ -112,7 +175,9 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
         body: JSON.stringify({
           student_id: studentIdToSubmit,
           activity_id: parseInt(selectedActivityId, 10),
-          status: customStatus
+          status: customStatus,
+          custom_date: customDate,
+          custom_time: customTime
         }),
       });
 
@@ -205,9 +270,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
         <div>
           <h2 className="text-xl font-bold text-slate-800">Attendance & Registrations</h2>
           <p className="text-xs text-slate-400">
-            {isAdmin 
-              ? 'Mark student check-ins, record absences, and manage active enrollments' 
-              : 'Enroll in upcoming campus activities and view your registration status'}
+            Re-register for activities, mark student check-ins, and manage enrollments.
           </p>
         </div>
         
@@ -217,7 +280,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
           className="self-start sm:self-auto flex items-center gap-2 px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold rounded-xl shadow-lg shadow-sky-600/10 transition active:scale-95"
         >
           <Plus className="h-4.5 w-4.5" />
-          {isAdmin ? 'Register a Student' : 'Enroll in an Activity'}
+          RE-REGISTRATION
         </button>
       </div>
 
@@ -285,7 +348,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
                   <th className="px-6 py-4">Activity Name</th>
                   <th className="px-6 py-4">Enrollment Timestamp</th>
                   <th className="px-6 py-4">Status</th>
-                  {isAdmin && <th className="px-6 py-4 text-right action-column">Mark Attendance / Actions</th>}
+                  <th className="px-6 py-4 text-right action-column">Mark Attendance / Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
@@ -309,9 +372,26 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
                       </td>
                       {/* Timestamp */}
                       <td className="px-6 py-4 text-xs text-slate-500 font-medium">
-                        <div className="flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5 text-slate-400" />
-                          <span>{log.date} at {log.time}</span>
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1.5">
+                            <Clock className="h-3.5 w-3.5 text-slate-400" />
+                            <span>{log.date} at {log.time}</span>
+                          </div>
+                          {(() => {
+                            const compliance = calculateTimeCompliance(log.date, log.time, log.activity_date, log.activity_time);
+                            return (
+                              <div className="flex flex-col gap-0.5">
+                                <span className={`inline-block self-start text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider border ${compliance.badgeClass}`}>
+                                  {compliance.label}
+                                </span>
+                                {compliance.description && (
+                                  <span className="text-[9px] text-slate-400 leading-none">
+                                    {compliance.description}
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
                       </td>
                       {/* Status badge */}
@@ -321,32 +401,30 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
                         </span>
                       </td>
                       {/* Actions */}
-                      {isAdmin && (
-                        <td className="px-6 py-4 text-right action-column">
-                          <div className="inline-flex gap-2 items-center">
-                            {/* Fast status actions */}
-                            <select
-                              value={log.status}
-                              onChange={(e) => handleMarkStatus(log.id, e.target.value as Attendance['status'])}
-                              className="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-sky-500 transition"
-                            >
-                              <option value="Terdaftar">Terdaftar</option>
-                              <option value="Hadir">Hadir</option>
-                              <option value="Izin">Izin</option>
-                              <option value="Sakit">Sakit</option>
-                              <option value="Alfa">Alfa</option>
-                            </select>
+                      <td className="px-6 py-4 text-right action-column">
+                        <div className="inline-flex gap-2 items-center">
+                          {/* Fast status actions */}
+                          <select
+                            value={log.status}
+                            onChange={(e) => handleMarkStatus(log.id, e.target.value as Attendance['status'])}
+                            className="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-sky-500 transition"
+                          >
+                            <option value="Terdaftar">Terdaftar</option>
+                            <option value="Hadir">Hadir</option>
+                            <option value="Izin">Izin</option>
+                            <option value="Sakit">Sakit</option>
+                            <option value="Alfa">Alfa</option>
+                          </select>
 
-                            <button
-                              onClick={() => handleDeleteRegistration(log.id)}
-                              title="Delete log"
-                              className="p-1.5 hover:bg-orange-50 text-orange-600 hover:text-orange-700 rounded-lg transition shrink-0"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </div>
-                        </td>
-                      )}
+                          <button
+                            onClick={() => handleDeleteRegistration(log.id)}
+                            title="Delete log"
+                            className="p-1.5 hover:bg-orange-50 text-orange-600 hover:text-orange-700 rounded-lg transition shrink-0"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   );
                 })}
@@ -376,7 +454,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
             <div className="h-16 bg-slate-900 px-6 flex items-center justify-between text-white">
               <h3 className="font-bold text-base tracking-wide flex items-center gap-2">
                 <ClipboardCheck className="h-5 w-5 text-orange-500" />
-                {isAdmin ? 'Register Student for Activity' : 'Enroll in Campus Activity'}
+                RE-REGISTRATION
               </h3>
               <button 
                 onClick={() => setIsRegisterModalOpen(false)}
@@ -397,7 +475,7 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
 
               {/* Form Controls */}
               <div className="space-y-4">
-                {/* Student Field */}
+                {/* Student Field - accessible only to admin, read-only for student */}
                 {isAdmin ? (
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-slate-500 uppercase tracking-wide flex items-center gap-1">
@@ -419,14 +497,16 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
                     </select>
                   </div>
                 ) : (
-                  <div className="p-4 bg-sky-50 border border-sky-100 rounded-xl">
-                    <p className="text-xs font-semibold text-sky-800 uppercase tracking-wider mb-1">Enrolling Profile</p>
-                    <p className="text-sm font-bold text-slate-800">{state.user?.name}</p>
-                    <p className="text-[10px] text-slate-400 font-mono mt-0.5">ID: {currentStudentId} • {state.user?.study_program}</p>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-500 uppercase tracking-wide flex items-center gap-1">
+                      <User className="h-3.5 w-3.5 text-slate-400" />
+                      Student Profile
+                    </label>
+                    <div className="px-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm text-slate-700 font-medium">
+                      {state.user?.name} ({state.user?.student_id})
+                    </div>
                   </div>
-                )}
-
-                {/* Activity Selection */}
+                )}                 {/* Activity Selection */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-wide flex items-center gap-1">
                     <Calendar className="h-3.5 w-3.5 text-slate-400" />
@@ -446,6 +526,62 @@ export const AttendanceView: React.FC<AttendanceViewProps> = ({ getAuthHeader })
                     ))}
                   </select>
                 </div>
+
+                {/* Selected Activity Details & Hours Validation */}
+                {(() => {
+                  const selectedAct = activeActivities.find(a => a.id === parseInt(selectedActivityId, 10));
+                  if (!selectedAct) return null;
+
+                  const compliance = calculateTimeCompliance(customDate, customTime, selectedAct.date, selectedAct.time);
+
+                  return (
+                    <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 space-y-2.5 animate-fade-in">
+                      <div className="flex justify-between text-[11px] font-bold text-slate-400 uppercase tracking-wide">
+                        <span>Specified Activity Hours:</span>
+                        <span className="text-sky-600">{selectedAct.date} at {selectedAct.time}</span>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3 pt-1">
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                            Registration Date *
+                          </label>
+                          <input
+                            type="date"
+                            required
+                            value={customDate}
+                            onChange={(e) => setCustomDate(e.target.value)}
+                            className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-sky-500"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                            Registration Time *
+                          </label>
+                          <input
+                            type="time"
+                            required
+                            value={customTime}
+                            onChange={(e) => setCustomTime(e.target.value)}
+                            className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-sky-500"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+                        <span className="font-semibold text-slate-500">Validation Status:</span>
+                        <div className="text-right">
+                          <span className={`inline-block text-[10px] px-2 py-0.5 rounded-full font-bold uppercase border ${compliance.badgeClass}`}>
+                            {compliance.label}
+                          </span>
+                          {compliance.description && (
+                            <p className="text-[9px] text-slate-400 mt-0.5">{compliance.description}</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Admin Status preset field */}
                 {isAdmin && (

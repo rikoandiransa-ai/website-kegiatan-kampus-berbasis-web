@@ -202,15 +202,13 @@ export const StudentDataView: React.FC<StudentDataViewProps> = ({ getAuthHeader 
           <h2 className="text-xl font-bold text-slate-800">Student Profiles Directory</h2>
           <p className="text-xs text-slate-400">View and manage campus student records and academic fields</p>
         </div>
-        {isAdmin && (
-          <button
-            onClick={openAddModal}
-            className="self-start sm:self-auto flex items-center gap-2 px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold rounded-xl shadow-lg shadow-sky-600/10 transition active:scale-95"
-          >
-            <Plus className="h-4.5 w-4.5" />
-            Add New Student
-          </button>
-        )}
+        <button
+          onClick={openAddModal}
+          className="self-start sm:self-auto flex items-center gap-2 px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold rounded-xl shadow-lg shadow-sky-600/10 transition active:scale-95"
+        >
+          <Plus className="h-4.5 w-4.5" />
+          Add New Student
+        </button>
       </div>
 
       {/* Success Messages / Toasts */}
@@ -261,7 +259,7 @@ export const StudentDataView: React.FC<StudentDataViewProps> = ({ getAuthHeader 
                   <th className="px-6 py-4">Email</th>
                   <th className="px-6 py-4">Study Program (Faculty)</th>
                   <th className="px-6 py-4">Linked Username</th>
-                  {isAdmin && <th className="px-6 py-4 text-right action-column">Actions</th>}
+                  <th className="px-6 py-4 text-right action-column">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
@@ -292,26 +290,24 @@ export const StudentDataView: React.FC<StudentDataViewProps> = ({ getAuthHeader 
                       </span>
                     </td>
                     {/* Actions */}
-                    {isAdmin && (
-                      <td className="px-6 py-4 text-right action-column">
-                        <div className="inline-flex gap-2">
-                          <button
-                            onClick={() => openEditModal(st)}
-                            title="Edit student"
-                            className="p-1.5 hover:bg-sky-50 text-sky-600 hover:text-sky-700 rounded-lg transition"
-                          >
-                            <Edit className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDelete(st.student_id, st.name)}
-                            title="Delete student"
-                            className="p-1.5 hover:bg-orange-50 text-orange-600 hover:text-orange-700 rounded-lg transition"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    )}
+                    <td className="px-6 py-4 text-right action-column">
+                      <div className="inline-flex gap-2">
+                        <button
+                          onClick={() => openEditModal(st)}
+                          title="Edit student"
+                          className="p-1.5 hover:bg-sky-50 text-sky-600 hover:text-sky-700 rounded-lg transition"
+                        >
+                          <Edit className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(st.student_id, st.name)}
+                          title="Delete student"
+                          className="p-1.5 hover:bg-orange-50 text-orange-600 hover:text-orange-700 rounded-lg transition"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -387,7 +383,7 @@ export const StudentDataView: React.FC<StudentDataViewProps> = ({ getAuthHeader 
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Alice Johnson"
+                    placeholder="e.g. Andi Pratama"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition"
@@ -435,7 +431,7 @@ export const StudentDataView: React.FC<StudentDataViewProps> = ({ getAuthHeader 
                   <input
                     type="email"
                     required
-                    placeholder="e.g. alice@campus.edu"
+                    placeholder="e.g. andi@unaba.ac.id"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition"

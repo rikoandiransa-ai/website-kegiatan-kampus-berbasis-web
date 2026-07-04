@@ -125,7 +125,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ getAuthHeader, set
         </div>
         <div className="space-y-2 z-10">
           <h2 className="text-2xl md:text-3xl font-bold tracking-tight">
-            Welcome Back, <span className="text-orange-400">{state.user?.name}!</span>
+            Welcome Back, <span className={`text-orange-400 ${state.user?.name === 'Universitas Anak Bangsa' ? 'text-[25px]' : ''}`}>{state.user?.name}!</span>
           </h2>
           <p className="text-slate-300 max-w-xl text-sm md:text-base">
             Manage student registrations, schedule activities, track attendance histories, and analyze student engagement.

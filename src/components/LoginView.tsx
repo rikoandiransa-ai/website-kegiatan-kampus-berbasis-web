@@ -50,30 +50,29 @@ export const LoginView: React.FC = () => {
             </div>
             <div>
               <h2 className="font-bold text-base leading-tight tracking-wide">CAMPUS</h2>
-              <p className="text-[10px] text-orange-400 font-bold uppercase tracking-wider">Activity Portal</p>
+              <p className="text-[10px] text-orange-400 font-bold uppercase tracking-wider">(UNABA)</p>
             </div>
           </div>
 
           {/* Core message */}
           <div className="space-y-4 my-12 z-10">
-            <h3 className="text-2xl md:text-3xl font-extrabold tracking-tight leading-snug">
-              Unlock Your <span className="text-orange-400">Campus Experience</span>
+            <h3 className="text-[50px] font-bold uppercase tracking-tight leading-none text-white">
+              UNIVERSITAS <span className="text-orange-400">ANAK BANGSA</span>
             </h3>
-            <p className="text-sm text-slate-300 leading-relaxed max-w-sm">
-              Discover events, register for skill hackathons, and verify your activity attendance records in one secure system.
+            <p className="text-sm text-slate-300 leading-relaxed max-w-sm uppercase tracking-wider font-semibold">
+              Campus Activity Attendance System
             </p>
           </div>
 
           {/* System status footer */}
           <div className="text-[10px] text-slate-500 font-medium">
-            © 2026 Campus Activity System. Active & Protected.
           </div>
         </div>
 
         {/* Right Side: Authentication form Panel */}
         <div className="p-8 md:p-12 flex flex-col justify-center bg-white">
           <div className="space-y-2 mb-8 text-center md:text-left">
-            <h2 className="text-xl md:text-2xl font-bold text-slate-800">Sign In</h2>
+            <h2 className="text-xl md:text-2xl font-bold text-slate-800">Dashboard</h2>
             <p className="text-xs text-slate-400">Enter your credentials below to log in</p>
           </div>
 
@@ -133,17 +132,12 @@ export const LoginView: React.FC = () => {
                   Authenticating...
                 </>
               ) : (
-                'Sign In'
+                'Dashboard'
               )}
             </button>
           </form>
 
-          {/* Quick guide pointers */}
-          <div className="mt-8 pt-6 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed">
-            💡 <strong className="text-slate-600 font-semibold">Demo credentials:</strong><br />
-            • <strong className="text-slate-500">Admin:</strong> username <code className="bg-slate-100 px-1 rounded text-slate-700 font-mono">admin</code>, password <code className="bg-slate-100 px-1 rounded text-slate-700 font-mono">admin</code><br />
-            • <strong className="text-slate-500">Student:</strong> student ID <code className="bg-slate-100 px-1 rounded text-slate-700 font-mono">202601001</code>, password <code className="bg-slate-100 px-1 rounded text-slate-700 font-mono">admin123</code>
-          </div>
+
         </div>
 
       </div>

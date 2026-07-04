@@ -35,6 +35,8 @@ export interface Attendance {
   activity_name?: string;
   activity_organizer?: string;
   activity_status?: string;
+  activity_date?: string;
+  activity_time?: string;
   date: string;
   time: string;
   status: 'Hadir' | 'Izin' | 'Sakit' | 'Alfa' | 'Terdaftar';

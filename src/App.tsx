@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext.js';
 import { Sidebar } from './components/Sidebar.js';
 import { LoginView } from './components/LoginView.js';
+import { SecurityVerificationView } from './components/SecurityVerificationView.js';
 import { DashboardView } from './components/DashboardView.js';
 import { StudentDataView } from './components/StudentDataView.js';
 import { ActivityDataView } from './components/ActivityDataView.js';
@@ -14,6 +15,9 @@ const AppContent: React.FC = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
+  const [isSiteVerified, setIsSiteVerified] = useState(() => {
+    return localStorage.getItem('is_site_verified') === 'true';
+  });
 
   // Clock Update
   useEffect(() => {
@@ -42,6 +46,8 @@ const AppContent: React.FC = () => {
     );
   }
 
+
+
   // Guard: if not authenticated, render Login Page
   if (!state.token) {
     return <LoginView />;
@@ -67,12 +73,12 @@ const AppContent: React.FC = () => {
 
   const getPageTitle = () => {
     switch (activeTab) {
-      case 'dashboard': return 'Dashboard Overview';
+      case 'dashboard': return 'Dashboard(UNABA)';
       case 'students': return 'Student Data Management';
       case 'activities': return 'Campus Activities scheduler';
       case 'attendance': return 'Activity Attendance';
       case 'summary': return 'Attendance Summary Reports';
-      default: return 'Campus activity Portal';
+      default: return 'Campus activity (UNABA)';
     }
   };
 
@@ -113,10 +119,10 @@ const AppContent: React.FC = () => {
             {/* User Badge */}
             <div className="flex items-center gap-2.5">
               <div className="h-8.5 w-8.5 rounded-full bg-orange-500 text-white font-bold flex items-center justify-center text-xs shadow-md shadow-orange-500/10">
-                {state.user?.name.charAt(0).toUpperCase()}
+                {state.user?.name ? state.user.name.charAt(0).toUpperCase() : 'U'}
               </div>
               <div className="hidden sm:block">
-                <p className="text-xs font-bold text-slate-700 leading-tight">{state.user?.name}</p>
+                <p className={`font-bold text-slate-700 leading-tight ${state.user?.name === 'Universitas Anak Bangsa' ? 'text-[25px]' : 'text-xs'}`}>{state.user?.name}</p>
                 <p className="text-[10px] text-slate-400 capitalize font-medium">{state.user?.role}</p>
               </div>
             </div>

@@ -68,21 +68,35 @@ const defaultData: DatabaseSchema = {
     {
       id: 2,
       username: 'student1',
-      password_hash: '$2a$10$7R4M1hG2KjYn7v1o8p8dOOMuP4WzN5P6U8S7Q9R6q5Y2Y4n4M4q1q',
+      password_hash: '$2b$10$yAM.q4trkUUXnijUefFabuuuZz6eg1s0Jh8PHpBBQsNipr5CtUudS',
       role: 'student',
       created_at: new Date().toISOString(),
     },
     {
       id: 3,
       username: 'student2',
-      password_hash: '$2a$10$7R4M1hG2KjYn7v1o8p8dOOMuP4WzN5P6U8S7Q9R6q5Y2Y4n4M4q1q',
+      password_hash: '$2b$10$yAM.q4trkUUXnijUefFabuuuZz6eg1s0Jh8PHpBBQsNipr5CtUudS',
       role: 'student',
       created_at: new Date().toISOString(),
     },
     {
       id: 4,
       username: 'student3',
-      password_hash: '$2a$10$7R4M1hG2KjYn7v1o8p8dOOMuP4WzN5P6U8S7Q9R6q5Y2Y4n4M4q1q',
+      password_hash: '$2b$10$yAM.q4trkUUXnijUefFabuuuZz6eg1s0Jh8PHpBBQsNipr5CtUudS',
+      role: 'student',
+      created_at: new Date().toISOString(),
+    },
+    {
+      id: 5,
+      username: 'student4',
+      password_hash: '$2b$10$yAM.q4trkUUXnijUefFabuuuZz6eg1s0Jh8PHpBBQsNipr5CtUudS',
+      role: 'student',
+      created_at: new Date().toISOString(),
+    },
+    {
+      id: 6,
+      username: 'student5',
+      password_hash: '$2b$10$yAM.q4trkUUXnijUefFabuuuZz6eg1s0Jh8PHpBBQsNipr5CtUudS',
       role: 'student',
       created_at: new Date().toISOString(),
     }
@@ -90,29 +104,47 @@ const defaultData: DatabaseSchema = {
   students: [
     {
       student_id: '202601001',
-      name: 'Alice Johnson',
+      name: 'Andi Pratama',
       study_program: 'Computer Science',
       faculty: 'Science and Technology',
-      email: 'alice@campus.edu',
+      email: 'andi@unaba.ac.id',
       username: 'student1',
       created_at: new Date().toISOString(),
     },
     {
       student_id: '202601002',
-      name: 'Bob Smith',
+      name: 'Budi Santoso',
       study_program: 'Information Systems',
       faculty: 'Science and Technology',
-      email: 'bob@campus.edu',
+      email: 'budi@unaba.ac.id',
       username: 'student2',
       created_at: new Date().toISOString(),
     },
     {
       student_id: '202601003',
-      name: 'Charlie Brown',
+      name: 'Citra Lestari',
       study_program: 'Electrical Engineering',
       faculty: 'Engineering',
-      email: 'charlie@campus.edu',
+      email: 'citra@unaba.ac.id',
       username: 'student3',
+      created_at: new Date().toISOString(),
+    },
+    {
+      student_id: '202601004',
+      name: 'Dewi Wijaya',
+      study_program: 'Management',
+      faculty: 'Economics and Business',
+      email: 'dewi@unaba.ac.id',
+      username: 'student4',
+      created_at: new Date().toISOString(),
+    },
+    {
+      student_id: '202601005',
+      name: 'Eko Prasetyo',
+      study_program: 'Accounting',
+      faculty: 'Economics and Business',
+      email: 'eko@unaba.ac.id',
+      username: 'student5',
       created_at: new Date().toISOString(),
     }
   ],
@@ -207,7 +239,7 @@ const defaultData: DatabaseSchema = {
       created_at: new Date().toISOString(),
     }
   ],
-  nextUserSeq: 5,
+  nextUserSeq: 7,
   nextActivitySeq: 4,
   nextAttendanceSeq: 7,
 };
@@ -425,7 +457,13 @@ export class DbInstance {
     return this.load().attendance;
   }
 
-  static registerAttendance(student_id: string, activity_id: number, customStatus?: Attendance['status']): Attendance {
+  static registerAttendance(
+    student_id: string, 
+    activity_id: number, 
+    customStatus?: Attendance['status'],
+    customDate?: string,
+    customTime?: string
+  ): Attendance {
     const db = this.load();
 
     // 1. Verify student exists
@@ -462,8 +500,8 @@ export class DbInstance {
 
     // 5. Automatically record current date and time
     const now = new Date();
-    const dateStr = now.toISOString().split('T')[0]; // YYYY-MM-DD
-    const timeStr = now.toTimeString().split(' ')[0].substring(0, 5); // HH:MM
+    const dateStr = customDate || now.toISOString().split('T')[0]; // YYYY-MM-DD
+    const timeStr = customTime || now.toTimeString().split(' ')[0].substring(0, 5); // HH:MM
 
     const newAttendance: Attendance = {
       id: db.nextAttendanceSeq++,

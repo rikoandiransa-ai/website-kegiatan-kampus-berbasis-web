@@ -78,9 +78,9 @@ CREATE TABLE IF NOT EXISTS attendance (
 -- Seed student users (Passwords are also hashed)
 INSERT INTO users (username, password, role) VALUES
 ('admin', '$2b$10$hjtvIAA69nZ8tKnC8m1zKOJBZ4aeNjCBLMhzcIwcmSNrGnnn7znk6', 'admin'),
-('student1', '$2a$10$7R4M1hG2KjYn7v1o8p8dOOMuP4WzN5P6U8S7Q9R6q5Y2Y4n4M4q1q', 'student'),
-('student2', '$2a$10$7R4M1hG2KjYn7v1o8p8dOOMuP4WzN5P6U8S7Q9R6q5Y2Y4n4M4q1q', 'student'),
-('student3', '$2a$10$7R4M1hG2KjYn7v1o8p8dOOMuP4WzN5P6U8S7Q9R6q5Y2Y4n4M4q1q', 'student');
+('student1', '$2b$10$yAM.q4trkUUXnijUefFabuuuZz6eg1s0Jh8PHpBBQsNipr5CtUudS', 'student'),
+('student2', '$2b$10$yAM.q4trkUUXnijUefFabuuuZz6eg1s0Jh8PHpBBQsNipr5CtUudS', 'student'),
+('student3', '$2b$10$yAM.q4trkUUXnijUefFabuuuZz6eg1s0Jh8PHpBBQsNipr5CtUudS', 'student');
 
 -- Seed Student details
 INSERT INTO students (student_id, name, study_program, faculty, email, username) VALUES

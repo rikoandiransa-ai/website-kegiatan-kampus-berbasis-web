@@ -30,7 +30,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'student'] },
-    { id: 'students', label: 'Student Data', icon: Users, roles: ['admin', 'student'] },
+    { id: 'students', label: 'Student Data', icon: Users, roles: ['admin'] },
     { id: 'activities', label: 'Campus Activities', icon: Calendar, roles: ['admin', 'student'] },
     { id: 'attendance', label: 'Attendance Registration', icon: ClipboardCheck, roles: ['admin', 'student'] },
     { id: 'summary', label: 'Attendance Summary', icon: FileSpreadsheet, roles: ['admin', 'student'] },
@@ -62,7 +62,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
             <div>
               <h1 className="font-bold text-sm leading-tight text-white tracking-wide uppercase">CAMPUS</h1>
-              <p className="text-[10px] text-orange-400 font-semibold tracking-wider uppercase">Activity Portal</p>
+              <p className="text-[10px] text-orange-400 font-semibold tracking-wider uppercase">(UNABA)</p>
             </div>
           </div>
           <button 
@@ -76,7 +76,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* User Account Quick Info */}
         <div className="px-6 py-5 border-b border-slate-800 bg-slate-950/20">
           <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-1">Signed in as</p>
-          <p className="font-medium text-slate-200 truncate">{state.user?.name}</p>
+          <p className={`font-medium text-slate-200 leading-tight ${state.user?.name === 'Universitas Anak Bangsa' ? 'text-[25px]' : 'truncate'}`}>{state.user?.name}</p>
           <span className={`inline-block mt-2 text-[10px] px-2 py-0.5 rounded-full font-semibold tracking-wider uppercase ${
             isAdmin ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : 'bg-sky-500/20 text-sky-400 border border-sky-500/30'
           }`}>

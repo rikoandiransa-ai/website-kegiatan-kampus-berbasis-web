@@ -89,6 +89,12 @@ app.post('/api/login', (req: Request, res: Response) => {
     return;
   }
 
+  // Only allow admin logins
+  if (dbUser.role !== 'admin') {
+    res.status(403).json({ message: 'Access denied. Only administrators are authorized to log in.' });
+    return;
+  }
+
   // Verify password hash
   const isValid = bcrypt.compareSync(password, dbUser.password_hash);
   if (!isValid) {
@@ -112,7 +118,7 @@ app.post('/api/login', (req: Request, res: Response) => {
     user: {
       username: dbUser.username,
       role: dbUser.role,
-      name: student ? student.name : 'Administrator',
+      name: student ? student.name : 'Universitas Anak Bangsa',
       student_id: student?.student_id,
       email: student?.email,
       study_program: student?.study_program,
@@ -131,8 +137,8 @@ app.get('/api/students', authenticateToken, (req: Request, res: Response) => {
   res.json(students);
 });
 
-// POST /api/students - Add student
-app.post('/api/students', authenticateToken, requireAdmin, (req: Request, res: Response) => {
+// POST /api/students - Add student (accessible to anyone)
+app.post('/api/students', authenticateToken, (req: Request, res: Response) => {
   const { student_id, name, study_program, faculty, email, username, password } = req.body;
 
   if (!student_id || !name || !study_program || !faculty || !email || !username || !password) {
@@ -157,8 +163,8 @@ app.post('/api/students', authenticateToken, requireAdmin, (req: Request, res: R
   }
 });
 
-// PUT /api/students/:id - Edit student
-app.put('/api/students/:id', authenticateToken, requireAdmin, (req: Request, res: Response) => {
+// PUT /api/students/:id - Edit student (accessible to anyone)
+app.put('/api/students/:id', authenticateToken, (req: Request, res: Response) => {
   const student_id = req.params.id;
   const { name, study_program, faculty, email, password } = req.body;
 
@@ -176,8 +182,8 @@ app.put('/api/students/:id', authenticateToken, requireAdmin, (req: Request, res
   }
 });
 
-// DELETE /api/students/:id - Delete student
-app.delete('/api/students/:id', authenticateToken, requireAdmin, (req: Request, res: Response) => {
+// DELETE /api/students/:id - Delete student (accessible to anyone)
+app.delete('/api/students/:id', authenticateToken, (req: Request, res: Response) => {
   const student_id = req.params.id;
 
   try {
@@ -274,13 +280,7 @@ app.delete('/api/activity/:id', authenticateToken, requireAdmin, (req: Request, 
 
 // POST /api/absensi - Register student to an activity (Attendance)
 app.post('/api/absensi', authenticateToken, (req: Request, res: Response) => {
-  const { student_id, activity_id, status } = req.body;
-
-  // Security check: Students can only register themselves, admins can register anyone.
-  if (req.user?.role === 'student' && req.user.student_id !== student_id) {
-    res.status(403).json({ message: 'Access denied: Students can only register for themselves.' });
-    return;
-  }
+  const { student_id, activity_id, status, custom_date, custom_time } = req.body;
 
   if (!student_id || !activity_id) {
     res.status(400).json({ message: 'student_id and activity_id are required' });
@@ -291,7 +291,9 @@ app.post('/api/absensi', authenticateToken, (req: Request, res: Response) => {
     const registration = DbInstance.registerAttendance(
       student_id,
       parseInt(activity_id, 10),
-      status || 'Terdaftar'
+      status || 'Terdaftar',
+      custom_date,
+      custom_time
     );
     res.status(201).json(registration);
   } catch (error: any) {
@@ -321,23 +323,20 @@ app.get('/api/absensi', authenticateToken, (req: Request, res: Response) => {
       activity_name: activity ? activity.name : 'Unknown Activity',
       activity_organizer: activity ? activity.organizer : 'N/A',
       activity_status: activity ? activity.status : 'N/A',
+      activity_date: activity ? activity.date : '',
+      activity_time: activity ? activity.time : '',
       date: a.date,
       time: a.time,
       status: a.status,
     };
   });
 
-  // Filter for student-only views
-  if (req.user?.role === 'student' && req.user.student_id) {
-    res.json(resolvedAttendance.filter(a => a.student_id === req.user?.student_id));
-    return;
-  }
-
+  // Return all records so that anyone can see and manage registrations
   res.json(resolvedAttendance);
 });
 
-// PUT /api/absensi/:id - Admin marks/updates attendance status
-app.put('/api/absensi/:id', authenticateToken, requireAdmin, (req: Request, res: Response) => {
+// PUT /api/absensi/:id - Marks/updates attendance status (accessible to anyone)
+app.put('/api/absensi/:id', authenticateToken, (req: Request, res: Response) => {
   const attendance_id = parseInt(req.params.id, 10);
   const { status } = req.body;
 
@@ -354,8 +353,8 @@ app.put('/api/absensi/:id', authenticateToken, requireAdmin, (req: Request, res:
   }
 });
 
-// DELETE /api/absensi/:id - Delete registration/attendance record
-app.delete('/api/absensi/:id', authenticateToken, requireAdmin, (req: Request, res: Response) => {
+// DELETE /api/absensi/:id - Delete registration/attendance record (accessible to anyone)
+app.delete('/api/absensi/:id', authenticateToken, (req: Request, res: Response) => {
   const attendance_id = parseInt(req.params.id, 10);
 
   if (isNaN(attendance_id)) {

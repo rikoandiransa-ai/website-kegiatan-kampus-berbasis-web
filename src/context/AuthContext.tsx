@@ -67,7 +67,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = () => {
     localStorage.removeItem('campus_auth_token');
     localStorage.removeItem('campus_auth_user');
+    localStorage.removeItem('is_site_verified');
     setState({ token: null, user: null });
+    window.location.reload();
   };
 
   const getAuthHeader = () => {
